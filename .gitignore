@@ -1,0 +1,6 @@
+node_modules/
+backend/typeahead.db
+failed_flushes.json
+.DS_Store
+.agents/
+.gemini/

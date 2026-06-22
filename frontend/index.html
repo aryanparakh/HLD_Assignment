@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexSuggest - Search Typeahead System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  
+  <!-- Full-Width Sticky Header -->
+  <header>
+    <div class="header-container">
+      <div class="header-left">
+        <span class="logo-icon">⚡</span>
+        <h1>ApexSuggest</h1>
+      </div>
+      <div class="header-center">
+        <h2>Search Typeahead System</h2>
+      </div>
+      <div class="header-right">
+        <div class="mode-toggle">
+          <button id="mode-basic-btn" class="toggle-pill active" data-mode="basic">Basic</button>
+          <button id="mode-enhanced-btn" class="toggle-pill" data-mode="enhanced">Enhanced</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="dashboard-grid">
+    
+    <!-- Left Column: Search & Debug (70% width) -->
+    <section class="panel-column left-panel">
+      
+      <!-- SECTION 1: Search Card -->
+      <div class="glass-card search-card">
+        <div class="search-form-container">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Search popular queries, keywords..." 
+              autocomplete="off"
+              aria-label="Search Input"
+            >
+            <button id="clear-btn" class="clear-button" aria-label="Clear Search Input" style="display: none;">&times;</button>
+          </div>
+          <button id="search-submit-btn" class="btn primary-btn">Search</button>
+
+          <!-- SECTION 2: Suggestions Dropdown (Absolute Positioned) -->
+          <div id="suggestions-dropdown" class="suggestions-dropdown" style="display: none;" role="listbox">
+            <!-- Dynamic suggestion rows will be inserted here -->
+          </div>
+        </div>
+
+        <!-- Search Response Banner -->
+        <div id="search-response-banner" class="status-banner" style="display: none;">
+          <div class="banner-content">
+            <span class="banner-icon">✔</span>
+            <span id="search-response-message">Searched successfully!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: Debugger & Hashing Visualizer -->
+      <div class="glass-card debug-card">
+        <div class="debug-header">
+          <h3>Routing Debugger</h3>
+          <span class="mono-label">GET /cache/debug</span>
+        </div>
+        
+        <!-- 2x2 Debug Grid -->
+        <div class="debug-grid">
+          <div class="debug-item">
+            <span class="debug-title">Prefix Key</span>
+            <span id="debug-key" class="debug-val mono">-</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-title">Hash (SHA-256)</span>
+            <span id="debug-hash" class="debug-val mono">-</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-title">Assigned Node</span>
+            <span id="debug-node" class="debug-val">-</span>
+          </div>
+          <div class="debug-item">
+            <span class="debug-title">Cache Status</span>
+            <span id="debug-status" class="debug-val">-</span>
+          </div>
+        </div>
+
+        <div class="debug-vnode-section">
+          <span class="debug-title">Virtual Node Hash Range</span>
+          <div id="debug-vnode" class="mono">-</div>
+        </div>
+
+        <!-- Centered Hash Ring (300x300) -->
+        <div class="hash-ring-container">
+          <svg id="svg-ring" viewBox="0 0 200 200" width="300" height="300" aria-label="Consistent Hash Ring Visualizer">
+            <!-- Ring Circular Track -->
+            <circle cx="100" cy="100" r="75" fill="none" stroke="#E2E8F0" stroke-width="5"/>
+            <circle cx="100" cy="100" r="75" fill="none" stroke="#4F46E5" stroke-width="1" stroke-dasharray="3 3" opacity="0.3"/>
+            
+            <!-- Nodes (0, 120, 240 deg) -->
+            <!-- N1 (0 deg -> cx=175, cy=100) -->
+            <circle id="ring-node-1" cx="175" cy="100" r="8" class="ring-node color-n1"/>
+            <!-- N2 (120 deg -> cx=62.5, cy=165) -->
+            <circle id="ring-node-2" cx="62.5" cy="165" r="8" class="ring-node color-n2"/>
+            <!-- N3 (240 deg -> cx=62.5, cy=35) -->
+            <circle id="ring-node-3" cx="62.5" cy="35" r="8" class="ring-node color-n3"/>
+            
+            <!-- Inner Text Hub -->
+            <circle cx="100" cy="100" r="40" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="100" y="97" text-anchor="middle" font-size="7" fill="#475569" font-family="'Plus Jakarta Sans'" font-weight="600">KEY PREFIX</text>
+            <text id="ring-key-label" x="100" y="112" text-anchor="middle" font-size="10" fill="#0F172A" font-weight="700" font-family="'Plus Jakarta Sans'">NONE</text>
+            
+            <!-- Dynamic target dot -->
+            <circle id="ring-pointer" cx="100" cy="100" r="0" fill="#DC2626" class="ring-pointer-dot"/>
+          </svg>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Sidebar (30% width) -->
+    <section class="panel-column right-sidebar">
+      
+      <!-- SECTION 1: Trending Searches -->
+      <div class="glass-card trending-card">
+        <div class="sidebar-header">
+          <h3>Trending Searches</h3>
+          <span class="badge" id="trending-mode-label">Basic (All-Time)</span>
+        </div>
+        <div id="trending-list" class="trending-list">
+          <div class="loading-placeholder">Loading trending searches...</div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Performance Metrics (2 Column Grid) -->
+      <div class="glass-card metrics-card">
+        <div class="sidebar-header">
+          <h3>Performance Metrics</h3>
+          <button id="reset-metrics-btn" class="btn text-btn-glow" aria-label="Clear Cache">Evict Cache</button>
+        </div>
+
+        <div class="metrics-grid">
+          <!-- Cache Hit Rate -->
+          <div class="metric-box">
+            <div class="metric-label">Cache Hit Rate</div>
+            <div class="metric-value" id="metric-hit-rate">0.0%</div>
+            <div class="metric-sub">Hits: <span id="metric-hits">0</span> | Misses: <span id="metric-misses">0</span></div>
+            <div class="progress-bar-bg">
+              <div id="metric-hit-rate-progress" class="progress-bar-fill bg-primary" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Write Reduction -->
+          <div class="metric-box">
+            <div class="metric-label">Write Reduction</div>
+            <div class="metric-value text-success" id="metric-write-reduction">0.0%</div>
+            <div class="metric-sub">API: <span id="metric-api-searches">0</span> | DB: <span id="metric-db-writes">0</span></div>
+            <div class="progress-bar-bg">
+              <div id="metric-write-reduction-progress" class="progress-bar-fill bg-success" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Median Latency (P50) -->
+          <div class="metric-box">
+            <div class="metric-label">P50 Latency</div>
+            <div class="metric-value text-indigo" id="metric-latency-p50">0.0ms</div>
+            <div class="metric-sub">Median read delay</div>
+          </div>
+
+          <!-- Tail Latency (P95) -->
+          <div class="metric-box">
+            <div class="metric-label">P95 Latency</div>
+            <div class="metric-value text-warning" id="metric-latency-p95">0.0ms</div>
+            <div class="metric-sub">Tail read delay</div>
+          </div>
+
+          <!-- DB Reads -->
+          <div class="metric-box">
+            <div class="metric-label">DB Reads</div>
+            <div class="metric-value" id="metric-db-reads">0</div>
+            <div class="metric-sub">Disk read operations</div>
+          </div>
+
+          <!-- DB Writes -->
+          <div class="metric-box">
+            <div class="metric-label">DB Writes</div>
+            <div class="metric-value text-danger" id="metric-db-writes">0</div>
+            <div class="metric-sub">Disk write operations</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: Cache Nodes (3 Columns Equal Width) -->
+      <div class="glass-card nodes-card">
+        <div class="sidebar-header">
+          <h3>Cache Nodes Status</h3>
+        </div>
+        <div class="nodes-grid">
+          <div class="node-card" id="node-card-cache-node-1">
+            <div class="node-header">
+              <span class="node-dot color-node-1"></span>
+              <h4>Node 1</h4>
+            </div>
+            <div class="node-body">
+              Keys: <span id="node-keys-cache-node-1" class="mono text-bold">0</span>
+            </div>
+          </div>
+
+          <div class="node-card" id="node-card-cache-node-2">
+            <div class="node-header">
+              <span class="node-dot color-node-2"></span>
+              <h4>Node 2</h4>
+            </div>
+            <div class="node-body">
+              Keys: <span id="node-keys-cache-node-2" class="mono text-bold">0</span>
+            </div>
+          </div>
+
+          <div class="node-card" id="node-card-cache-node-3">
+            <div class="node-header">
+              <span class="node-dot color-node-3"></span>
+              <h4>Node 3</h4>
+            </div>
+            <div class="node-body">
+              Keys: <span id="node-keys-cache-node-3" class="mono text-bold">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: Traffic Simulator -->
+      <div class="glass-card simulator-card">
+        <div class="sidebar-header">
+          <h3>Traffic Simulator</h3>
+        </div>
+        <div class="simulator-controls">
+          <button id="sim-50-btn" class="btn outline-btn">Simulate 50 Queries</button>
+          <button id="sim-250-btn" class="btn outline-btn">Simulate 250 Queries</button>
+        </div>
+        <div id="sim-status" class="sim-status" style="display: none;">
+          <div class="spinner"></div>
+          <span id="sim-status-text">Simulating requests...</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-container">
+      <p>ApexSuggest Distributed Search Typeahead &copy; 2026. Built with Stripe & Linear design systems.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

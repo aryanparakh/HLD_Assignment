@@ -1,0 +1,15 @@
+{
+  "name": "apexsuggest-typeahead-system",
+  "version": "1.0.0",
+  "description": "A high-performance Search Typeahead system with consistent hashing, batch writes, and recency ranking.",
+  "main": "backend/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed": "node backend/generateData.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
